@@ -1,0 +1,39 @@
+seed: 42
+project_name: automotive_multistage_ai
+device: cpu
+artifact_root: artifacts
+num_workers: 0
+
+data:
+  image:
+    root_dir: data/raw/cars
+    image_size: 64
+    channels: 3
+    subset_ratio: 0.2
+    train_split: 0.7
+    val_split: 0.15
+  telemetry:
+    csv_path: ""
+    seq_len: 60
+    num_features: 8
+    samples: 5000
+
+train:
+  batch_size: 32
+  epochs: 20
+  learning_rate: 0.001
+  weight_decay: 0.0
+  grad_clip: 1.0
+  checkpoint_every: 1
+
+model:
+  latent_dim: 64
+  base_channels: 32
+
+loss:
+  beta_kl: 1.0
+  lambda_regression: 1.0
+  lambda_classification: 1.0
+
+logging:
+  print_every: 20
