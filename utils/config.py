@@ -17,8 +17,16 @@ def _deep_merge(base: Dict[str, Any], override: Dict[str, Any]) -> Dict[str, Any
 
 
 def load_config(base_path: str | Path, phase_path: str | Path) -> Dict[str, Any]:
-    with open(base_path, "r", encoding="utf-8") as f:
-        base_cfg = yaml.safe_load(f)
-    with open(phase_path, "r", encoding="utf-8") as f:
-        phase_cfg = yaml.safe_load(f)
+    """Load base and phase YAML configs and recursively merge them."""
+    base_file = Path(base_path)
+    phase_file = Path(phase_path)
+    if not base_file.exists():
+        raise FileNotFoundError(f"Base config not found: {base_file}")
+    if not phase_file.exists():
+        raise FileNotFoundError(f"Phase config not found: {phase_file}")
+
+    with base_file.open("r", encoding="utf-8") as f:
+        base_cfg = yaml.safe_load(f) or {}
+    with phase_file.open("r", encoding="utf-8") as f:
+        phase_cfg = yaml.safe_load(f) or {}
     return _deep_merge(base_cfg, phase_cfg)
