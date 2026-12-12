@@ -8,8 +8,8 @@ This project implements four complementary deep learning models:
 
 1. **Autoencoder (AE)** — Learns compressed representations and reconstructs automotive images
 2. **Variational Autoencoder (VAE)** — Samples from learned latent space for image generation and interpolation
-3. **DCGAN** — Generates high-quality synthetic automotive images via adversarial training
-4. **Self-Attention Model** — Forecasts telemetry sequences and detects anomalies using attention mechanisms
+3. **DCGAN** — Generates synthetic automotive images via adversarial training
+4. **Self-Attention Model** — Forecasts engine coolant temperature and detects thermal anomalies from telemetry sequences
 
 ## Installation
 
@@ -31,13 +31,17 @@ source venv/bin/activate  # On Windows: venv\Scripts\activate
 # Install dependencies
 pip install -r requirements.txt
 
-# For development: pip install -r requirements-dev.txt
+# For development (tests, linting, notebooks):
+# pip install -r requirements-dev.txt
+
+# Install editable package so local imports resolve cleanly
+pip install -e .
 ```
 
 ## Quick Start
 
 ```bash
-# Download data (optional)
+# Prepare raw data directories (optional)
 python scripts/download_data.py
 
 # Train Autoencoder
@@ -46,6 +50,16 @@ python scripts/train_phase.py --phase ae
 # Evaluate trained model
 python scripts/evaluate.py --phase ae
 ```
+
+## Interactive Dashboard
+
+Run the Streamlit dashboard to upload image or telemetry CSV inputs, launch training/evaluation, inspect loss curves, and view generated artifacts:
+
+```bash
+streamlit run scripts/dashboard.py
+```
+
+The sidebar lets you choose a phase, upload car images (saved to `data/raw/cars`) or telemetry CSVs (saved to `data/raw/telemetry.csv`), run training or evaluation, and inspect outputs saved under `artifacts/<phase>/`.
 
 ## Training
 
@@ -58,57 +72,68 @@ python scripts/train_phase.py --phase dcgan      # DCGAN
 python scripts/train_phase.py --phase attention  # Self-Attention
 ```
 
-## Evaluation
-
-Generate metrics and visualizations for any trained model:
+You can also override hyperparameters directly from the CLI without editing YAML files:
 
 ```bash
-python scripts/evaluate.py --phase ae         # Reconstruction grid
-python scripts/evaluate.py --phase vae        # Generated samples
-python scripts/evaluate.py --phase dcgan      # Sample grid
-python scripts/evaluate.py --phase attention  # Attention heatmap
+python scripts/train_phase.py --phase ae --epochs 5 --batch-size 16 --lr 0.0005 --device cpu
+```
+
+## Evaluation
+
+Generate metrics (`eval_metrics.json`) and visualizations for any trained model:
+
+```bash
+python scripts/evaluate.py --phase ae         # Reconstruction grid + MSE
+python scripts/evaluate.py --phase vae        # Reconstruction grid + MSE
+python scripts/evaluate.py --phase dcgan      # 8x8 generated sample grid
+python scripts/evaluate.py --phase attention  # Attention heatmap + temp MSE/MAE + anomaly accuracy
+```
+
+## Testing
+
+Run the full unit and integration test suite:
+
+```bash
+pytest
 ```
 
 ## Project Structure
 
-```
+```text
 .
+├── .github/workflows/    # GitHub Actions CI workflow
 ├── configs/              # YAML configuration files (base + phase-specific)
-├── data/                 # Data loading and preprocessing
-├── models/               # Model implementations
-├── scripts/              # Training and evaluation scripts
-├── training/             # Loss functions and trainer
-├── evaluation/           # Metrics and visualization utilities
-├── utils/                # Device, config, checkpoint management
-├── artifacts/            # Pre-trained checkpoints and results
-└── notebooks/            # Jupyter notebooks for exploration
+├── data/                 # Data loading, CSV ingestion, and preprocessing
+├── models/               # AE, VAE, DCGAN, and Attention model implementations
+├── training/             # Loss functions and unified Trainer
+├── evaluation/           # Evaluation metrics and matplotlib visualizations
+├── utils/                # Device, config merging, checkpointing, and CSV logging
+├── scripts/              # CLI training/evaluation scripts & Streamlit dashboard
+├── tests/                # Pytest unit and integration test suite
+├── artifacts/            # Pre-trained checkpoints, metrics, and evaluation outputs
+├── notebooks/            # Exploratory Jupyter notebooks per phase
+└── reports/              # Project report template
 ```
 
 ## Configuration
 
-- **Base config**: `configs/base.yaml` — CPU/GPU settings, default hyperparameters
+- **Base config**: `configs/base.yaml` — CPU/GPU settings, dataset paths, and default hyperparameters
 - **Phase configs**: `configs/phase_*.yaml` — Model-specific settings
 
 Edit configs to customize:
-- Learning rates and batch sizes
-- Model architectures (latent dimensions, channels)
-- Training epochs and early stopping
-- Device (CPU/GPU)
+- Learning rates, batch sizes, and gradient clipping
+- Model architectures (latent dimensions, channels, attention heads)
+- Training epochs and loss weights
+- Real data paths (`data.image.root_dir`, `data.telemetry.csv_path`)
 
 ## Features
 
-✅ Pre-trained model checkpoints included  
-✅ CPU-first, GPU-ready defaults  
-✅ Auto-fallback to synthetic data if real data unavailable  
-✅ Modular, extensible architecture  
-✅ Comprehensive evaluation metrics and visualizations  
-
-## Notes
-
-- CPU-first defaults configured in `configs/base.yaml`
-- Image phases auto-fallback to synthetic images if no files in `data/raw/cars`
-- Telemetry phase uses synthetic sequence generation by default
-- All pre-trained models available in `artifacts/*/best.pt`
+- Pre-trained model checkpoints included under `artifacts/*/best.pt`
+- CPU-first, GPU-ready defaults (`device: cpu` with automatic CUDA fallback)
+- Auto-fallback to deterministic synthetic images and realistic synthetic telemetry if real data is unavailable
+- Real telemetry CSV ingestion (`data/raw/telemetry.csv` or `data.telemetry.csv_path`)
+- Interactive Streamlit dashboard for training, evaluation, and artifact inspection
+- Automated test suite and GitHub Actions CI
 
 ## Contributing
 
