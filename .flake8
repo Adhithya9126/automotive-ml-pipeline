@@ -1,0 +1,15 @@
+[flake8]
+max-line-length = 100
+extend-ignore = E203, W503
+per-file-ignores =
+    scripts/train_phase.py: E402
+    scripts/evaluate.py: E402
+exclude =
+    .git,
+    .venv,
+    venv,
+    __pycache__,
+    .pytest_cache,
+    build,
+    dist,
+    *.egg-info

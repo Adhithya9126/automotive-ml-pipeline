@@ -17,6 +17,8 @@ data:
     seq_len: 60
     num_features: 8
     samples: 5000
+    train_split: 0.7
+    val_split: 0.15
 
 train:
   batch_size: 32
