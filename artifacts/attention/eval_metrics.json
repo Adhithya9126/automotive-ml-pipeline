@@ -1,0 +1,8 @@
+{
+  "phase": "attention",
+  "split": "test",
+  "samples": 750,
+  "temp_mse": 0.36519062463442487,
+  "temp_mae": 0.46968138631184897,
+  "anomaly_accuracy": 0.996
+}

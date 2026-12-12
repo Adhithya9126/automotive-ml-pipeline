@@ -1,0 +1,6 @@
+{
+  "phase": "vae",
+  "split": "test",
+  "samples": 75,
+  "mse": 0.03029144376516342
+}
